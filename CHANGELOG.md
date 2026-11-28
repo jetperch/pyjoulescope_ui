@@ -22,6 +22,16 @@ This file contains the list of changes made to pyjoulescope_ui.
 ---
 
 
+## 1.8.3
+
+2026 Nov 28 [in progress, unreleased]
+
+* Bumped pyjoulescope_driver from 2.5.8 to 2.5.9, which buffers about 130 ms
+  of USB data per instrument, up from 16 ms on Windows and 64 ms on Linux and
+  macOS.  This fixes occasional sample drops on Windows during long
+  full-rate captures.
+
+
 ## 1.8.2
 
 2026 Nov 26
