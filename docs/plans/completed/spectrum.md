@@ -760,7 +760,7 @@ Found and fixed by this run:
   rejected command is now logged and the thread continues; a failed rate
   change restores streaming.
 - jci_instruments: the sweep ramped for half its period, then held (the FM
-  node's default 50 % symmetry).  Reconfiguring an output restarted it,
+  node's default 50% symmetry).  Reconfiguring an output restarted it,
   a dropout that min hold caught; `wavegen_amplitude` changes a running
   output instead.
 - Tests: R1 tests at fs/40, since the statistics are full rate and the

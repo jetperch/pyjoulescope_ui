@@ -73,7 +73,7 @@ the POT, never committed.  Each string:
 
 - is wrapped in `⟦…⟧`,
 - has accented letters, and
-- is padded about 40 % longer, the typical German and French growth.
+- is padded about 40% longer, the typical German and French growth.
 
 Placeholders, markup, and `\n` stay intact.  Load it with an environment
 variable that adds a locale directory (`JOULESCOPE_UI_LOCALE_PATH`),

@@ -172,7 +172,7 @@ python ci/uitest/review_pack.py --audit <dir> --lang de --out <packs dir>
 ```
 
 `qps` is a pseudo-locale generated from the POT at run time: accented,
-40 % longer, and bracketed with `⟦…⟧`.  Text without the brackets never
+40% longer, and bracketed with `⟦…⟧`.  Text without the brackets never
 went through `N_()`.  `test_display_audit.py` runs it on the
 hardware-free screens and fails on English text or truncation.
 

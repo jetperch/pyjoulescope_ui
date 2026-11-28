@@ -20,7 +20,7 @@ or Frequency.  Each shows "Range tool failed":
 - Frequency: `ValueError: invalid fft_length 0`.
 
 It reproduces on `origin/main` at 16099f7, before the 2026-11 translation
-work, for marker ranges of 10 % and 40 % of the file.
+work, for marker ranges of 10% and 40% of the file.
 
 Opening the same file also logs `RuntimeError: open UNSUPPORTED_FILE[26]`
 from `joulescope_ui/jls_v2_annotations.py`, which tries to read a v1 file as
@@ -39,7 +39,7 @@ zero-length FFT also suggests.
 ## Plan
 
 1. Add a unit test that opens the asset with `JlsV1` and requests the
-   UTC range of the middle 10 % with `length=1`.  Assert a `(1, 4)`
+   UTC range of the middle 10% with `length=1`.  Assert a `(1, 4)`
    summary.
 2. Fix the time map, or the request, so that the interval is correct.
 3. Make `calculate_histogram()` and the Frequency tool report a clear error
