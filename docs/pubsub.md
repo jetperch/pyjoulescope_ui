@@ -2,22 +2,80 @@
 # Publish-Subscribe
 
 The Joulescope UI is built around a publish-subscribe (PubSub) architecture
-([Wikipedia](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern)).
-combined with the 
+([Wikipedia](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern))
+combined with the
 Command pattern ([Wikipedia](https://en.wikipedia.org/wiki/Command_pattern)).
 This choice allows for loose coupling between UI modules by topic name.
 Modules can create, publish, and subscribe without importing other modules.
 Compared to the Qt Signal-Slot pattern, PubSub offers improved scalability.
 The downside is that topic names must be stable and well-known.
-For more details, see the 
-[Software Architecture and State](https://www.joulescope.com/blogs/blog/software-architecture-and-state)
-blog post.
+For the reasons behind this choice, see [Background](#background).
 
 The Command pattern (also called "action" or "transaction" pattern)
 allows for all UI actions to funnel through a central location.  This enables
 consistent state management and support for undo/redo.  The Joulescope UI
 intentionally does not use the Qt Undo framework, because we can provide
 much greater flexibility in Python.
+
+
+## Background
+
+The Joulescope UI started small, and its widgets first communicated with
+Qt signals and slots, which are Qt's implementation of the Observer
+pattern.  A widget emits a signal, and Qt calls every connected slot.
+Neither end knows about the other, but some other code must connect each
+signal to each slot.
+
+As the UI grew, the same state appeared in several places.  More than one
+control can change the instrument's current range, and more than one widget
+displays the same measurement.  Each new control or widget had to be
+connected to all of its peers, which approaches a fully connected graph.
+Signals and slots work well between closely related objects, but they do
+not scale across an application.
+
+Release 0.7 (December 2019) replaced this glue code with PubSub and the
+Command pattern, and the 1.0 rewrite built the whole UI on them.  The
+design meets five needs:
+
+* **Decouple components.**  A publisher and a subscriber each know only the
+  PubSub instance and the topic name.  Nothing else connects them, and a
+  subscriber subscribes once however many publishers exist.
+* **Save and restore state.**  PubSub holds every retained value and its
+  metadata, so saving and restoring the application state happens in one
+  place.
+* **Configure settings in one place.**  PubSub can traverse the topics and
+  their metadata, so the **Settings** widget populates itself.  A new
+  setting appears there with no additional code.
+* **Support profiles and views.**  Switching the active profile or view
+  swaps a whole set of retained values.
+* **Undo and redo.**  Undoing a setting republishes its previous value.  A
+  command provides its own inverse, as described below.
+
+Each command topic has exactly one handler.  The handler's return value
+tells PubSub how to undo the command:
+
+| Return value | Meaning |
+|---|---|
+| `None` | No undo, such as saving a file, or a command that failed |
+| `[topic, value]` | Publish this entry to undo.  Redo publishes the original command again |
+| `[undo, redo]` | Each a `[topic, value]` entry.  Use this when redo must repeat the processed result, not the original request |
+
+PubSub records these entries in its history, and the
+`common/actions/!undo` and `common/actions/!redo` commands step through it.
+
+Funneling every change through PubSub brought two more benefits:
+
+* **One thread.**  PubSub processes every publish on the Qt event thread, in
+  order.  A publish from any other thread is queued.  This removed race
+  conditions, such as one that left Waveform markers partially deleted.
+* **Safe object lifetime.**  When a bound method subscribes, PubSub keeps
+  only a weak reference to its object, so a subscription never keeps a
+  widget alive after Qt deletes it.  PubSub removes the subscription when it
+  finds that the object is gone.  Plain functions and lambdas are held by
+  normal references.
+
+
+## Capabilities
 
 The Joulescope UI also uses the PubSub implementation to:
 
@@ -70,8 +128,8 @@ should all start with '!'.
 
 Topic metadata can be queried.  Updates are published to metadata
 subscribers with the topic name appended with "$".  For details
-on the metadata fields, see 
-:meth:`joulescope_ui.pubsub.Metadata`.
+on the metadata fields, see
+`joulescope_ui.metadata.Metadata`.
 
 
 ## Topics
@@ -184,11 +242,10 @@ Registration also assigns the following attributes:
 ## References
 
 * Publish-subscribe
-  * [Software Architecture and State](https://www.joulescope.com/blogs/blog/software-architecture-and-state)
   * [Wikipedia](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern)
   * [The Many Faces of Publish/Subscribe](http://members.unine.ch/pascal.felber/publications/CS-03.pdf)
 * Command pattern
-  * [Wikipedia](https://en.wikipedia.org/wiki/Command_pattern
+  * [Wikipedia](https://en.wikipedia.org/wiki/Command_pattern)
 * Implementations
   * Fitterbap pubsub 
     [doc](https://github.com/jetperch/fitterbap/blob/main/include/fitterbap/pubsub.md)
